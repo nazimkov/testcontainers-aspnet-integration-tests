@@ -21,6 +21,7 @@ namespace IntegrationContainers.API.Tests
             var response = await Client.GetAsync("api/users");
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Empty(await response.DeserializeResponseAsync<User[]>());
         }
 
         [Fact]
@@ -32,7 +33,10 @@ namespace IntegrationContainers.API.Tests
 
             var users = await Client.GetAsync("api/users").DeserializeResponseAsync<User[]>();
 
-            Assert.Single(users);
+            var returnedUser = Assert.Single(users);
+            Assert.Equal(user.Id, returnedUser.Id);
+            Assert.Equal(user.FirstName, returnedUser.FirstName);
+            Assert.Equal(user.LastName, returnedUser.LastName);
         }
     }
 }

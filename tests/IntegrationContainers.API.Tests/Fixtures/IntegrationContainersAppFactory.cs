@@ -28,12 +28,21 @@ namespace IntegrationContainers.API.Tests.Fixtures
         {
             builder.ConfigureTestServices(services =>
             {
-                var serviceProvider = services.BuildServiceProvider();
                 services.Replace(new ServiceDescriptor(typeof(IContextConfiguration), TestContextConfiguration));
             });
         }
 
-        public Task DisposeAsync() => ContainerFixture.DisposeAsync();
+        async Task IAsyncLifetime.DisposeAsync()
+        {
+            try
+            {
+                await base.DisposeAsync();
+            }
+            finally
+            {
+                await ContainerFixture.DisposeAsync();
+            }
+        }
 
         public async Task InitializeAsync()
         {
@@ -43,7 +52,7 @@ namespace IntegrationContainers.API.Tests.Fixtures
 
             Client = CreateClient();
 
-            using (var scope = Server.Host.Services.CreateScope())
+            using (var scope = Services.CreateScope())
             {
                 var scopedServices = scope.ServiceProvider;
                 var context = scopedServices

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/IntegrationContainers.API.Tests/IntegrationContainers.API.Tests.csproj" />
+  </Folder>
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+  <Project Path="IntegrationContainers.API/IntegrationContainers.API.csproj" />
+  <Project Path="IntegrationContainers.Data/IntegrationContainers.Data.csproj" />
+</Solution>

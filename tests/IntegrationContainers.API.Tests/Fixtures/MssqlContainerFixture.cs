@@ -1,9 +1,5 @@
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Logging;
 using System.Threading.Tasks;
-using TestContainers.Container.Abstractions.Hosting;
-using TestContainers.Container.Database.Hosting;
-using TestContainers.Container.Database.MsSql;
+using Testcontainers.MsSql;
 using Xunit;
 
 namespace IntegrationContainers.API.Tests.Fixtures
@@ -12,31 +8,17 @@ namespace IntegrationContainers.API.Tests.Fixtures
     {
         public MsSqlContainer Container { get; }
 
-        public string Username { get; } = "sa";
-
         public string Password { get; } = "Pass@word!";
 
         public MssqlContainerFixture()
         {
-            Container = new ContainerBuilder<MsSqlContainer>()
-                .ConfigureDockerImageName("mcr.microsoft.com/mssql/server:2017-latest-ubuntu")
-                .ConfigureDatabaseConfiguration("not-used", Password, "not-used")
-                .ConfigureLogging(builder =>
-                {
-                    builder.AddConsole();
-                    builder.SetMinimumLevel(LogLevel.Debug);
-                })
+            Container = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2025-latest")
+                .WithPassword(Password)
                 .Build();
         }
 
-        public Task InitializeAsync()
-        {
-            return Container.StartAsync();
-        }
+        public Task InitializeAsync() => Container.StartAsync();
 
-        public Task DisposeAsync()
-        {
-            return Container.StopAsync();
-        }
+        public Task DisposeAsync() => Container.DisposeAsync().AsTask();
     }
 }

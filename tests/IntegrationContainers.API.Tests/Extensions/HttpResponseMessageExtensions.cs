@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using System.Net.Http.Json;
 using System.Net.Http;
 using System.Threading.Tasks;
 
@@ -16,9 +16,8 @@ namespace IntegrationContainers.API.Tests.Extensions
         public static async Task<T> DeserializeResponseAsync<T>(this HttpResponseMessage message)
             where T : class
         {
-            var stringResult = await message.Content.ReadAsStringAsync();
-
-            return JsonConvert.DeserializeObject<T>(stringResult);
+            message.EnsureSuccessStatusCode();
+            return await message.Content.ReadFromJsonAsync<T>();
         }
     }
 }
